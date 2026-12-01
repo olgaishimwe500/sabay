@@ -6,10 +6,12 @@
 		<h2 id="work-heading">Work</h2>
 	</div>
 	<div class="accept-container">
-		<label for="{{ profile_form.is_available.id_for_label }}">{{ profile_form.is_available.label }}</label>
-		<label class="switch">
-			{{ profile_form.is_available }}
-			<span class="slider round"></span>
+		<label class="accept-toggle">
+			<span>{{ profile_form.is_available.label }}</span>
+			<span class="switch">
+				{{ profile_form.is_available }}
+				<span class="slider round"></span>
+			</span>
 		</label>
 	</div>
 </div>

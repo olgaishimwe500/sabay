@@ -128,8 +128,30 @@
 	font-weight: bold;
 
 }
+
+/* Work card header: wraps the toggle under the heading on narrow screens */
+.work-header {
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem 1.5rem;
+}
+
+.work-header .accept-container {
+	width: auto;
+	padding-inline: 0;
+}
+
+.accept-toggle {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	min-height: 44px; /* comfortable touch target */
+	cursor: pointer;
+}
+
 /* Accepting jobs toggle button */
 .switch {
+	flex-shrink: 0;
 	position: relative;
 	display: inline-block;
 	width: 55px;

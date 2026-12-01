@@ -71,7 +71,7 @@ class ProviderProfileForm(forms.ModelForm):
                 attrs={"form": "provider-profile-form", "class": "auto-grow"}
             ),
             "is_available": forms.CheckboxInput(
-                attrs={"form": "provider-profile-form"}
+                attrs={"form": "provider-profile-form", "role": "switch"}
             ),
             "specialties": forms.CheckboxSelectMultiple,
         }

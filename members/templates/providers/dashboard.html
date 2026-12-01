@@ -18,6 +18,7 @@
 			<form method="post" action="{% url 'members:toggle_availability' %}">
 				{% csrf_token %}
 				<label class="switch">
+					<span class="visually-hidden">Accepting new jobs</span>
 					<input type="checkbox" name="is_available"
 						{% if provider.is_available %}checked{% endif %}
 						onchange="this.form.submit()">
