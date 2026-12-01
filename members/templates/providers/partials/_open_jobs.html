@@ -35,7 +35,7 @@
 			{% else %}
 				<form method="post" action={% url "members:job_request" job.id %}>
 					{% csrf_token %}
-					<button type="submit" name="action"> Requeset </button>
+					<button type="submit" name="action"> Request </button>
 				</form>
 			{% endif %}
 		</div>

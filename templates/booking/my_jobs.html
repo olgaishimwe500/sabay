@@ -51,21 +51,24 @@
 
         <h3>About the job</h3>
         <div class="board-description">{{ selected.description|linebreaks }}</div>
-        
+
         {% if selected.provider %}
           <div class="board-seeker">
             <span class="board-avatar">{{ selected.provider.user.username|slice:":1"|upper }}</span>
             <div><strong>{{ selected.provider.user.username }}</strong><span>Your provider</span></div>
+            {% if selected.status == "accepted" %}
+              <div class="board-message-button">
+                <form method="post" action="{% url 'booking:job_chat' selected.pk %}">
+                  {% csrf_token %}
+                  <button type="submit">Message</button>
+                </form>
+              </div>
+            {% endif %}
           </div>
         {% endif %}
 
         {% if selected.status == "accepted" %}
           <div class="board-actions">
-            <form method="post" action="{% url 'booking:job_chat' selected.pk %}">
-              {% csrf_token %}
-              <button type="submit">Message provider</button>
-            </form>
-  
             {% if selected.seeker_completed %}
               <span class="board-action-status">You marked this complete &middot; waiting on provider</span>
             {% elif selected.schedule_start <= now %}

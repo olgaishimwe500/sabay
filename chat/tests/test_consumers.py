@@ -15,9 +15,32 @@ class ChatConsumerTestCase(ChatTestMixin, TransactionTestCase):
 
     @asynccontextmanager
     async def connect(self, user=None, path="/ws/chat/"):
-        """Async websocket context"""
+        """
+        Async websocket context. Yields the following,
+
+        communicator:
+        - send and receive events
+
+        connected:
+        - True if the socket was accepted
+
+        subprotocol:
+        - <chosen_subprotocol> if the socket was accepted (default is None)
+        - <close_code> if the socket was rejected (default is 1000)
+
+        consumer:
+        - TestChatConsumer wrapping the ChatConsumer created on connect
+        """
+        consumer = None
+
+        class TestChatConsumer(ChatConsumer):
+            def __init__(self, *args, **kwargs):
+                nonlocal consumer
+                super().__init__(*args, **kwargs)
+                consumer = self
+
         communicator = WebsocketCommunicator(
-            ChatConsumer.as_asgi(),
+            TestChatConsumer.as_asgi(),
             path,
         )
 
@@ -28,24 +51,24 @@ class ChatConsumerTestCase(ChatTestMixin, TransactionTestCase):
         connected, subprotocol = await communicator.connect()
 
         try:
-            yield communicator, connected, subprotocol
+            yield communicator, connected, subprotocol, consumer
         finally:
             if connected:
                 await communicator.disconnect()
 
     async def test_unauthenticated_user_cannot_connect(self):
         """Unauthenticated users cannot connect"""
-        async with self.connect() as (_, connected, _):
+        async with self.connect() as (_, connected, _, _):
             self.assertFalse(connected)
 
     async def test_authenticated_user_can_connect(self):
         """Authenticated users can connect"""
-        async with self.connect(self.user_prishe) as (_, connected, _):
+        async with self.connect(self.user_prishe) as (_, connected, _, _):
             self.assertTrue(connected)
 
     async def test_member_can_subscribe(self):
         """Room member can subscribe to room"""
-        async with self.connect(self.user_prishe) as (communicator, _, _):
+        async with self.connect(self.user_prishe) as (communicator, _, _, _):
             await communicator.send_json_to(
                 {
                     "type": "room.subscribe",
@@ -60,7 +83,7 @@ class ChatConsumerTestCase(ChatTestMixin, TransactionTestCase):
 
     async def test_nonmember_cannot_subscribe(self):
         """Non room member cannot subscribe to room"""
-        async with self.connect(self.user_ulmia) as (communicator, _, _):
+        async with self.connect(self.user_ulmia) as (communicator, _, _, _):
             await communicator.send_json_to(
                 {
                     "type": "room.subscribe",
@@ -75,8 +98,8 @@ class ChatConsumerTestCase(ChatTestMixin, TransactionTestCase):
     async def test_message_is_received_and_broadcast(self):
         """Message is received and broadcast to room group"""
         async with (
-            self.connect(self.user_prishe) as (prishe, _, _),
-            self.connect(self.user_ulmia) as (ulmia, _, _),
+            self.connect(self.user_prishe) as (prishe, _, _, _),
+            self.connect(self.user_ulmia) as (ulmia, _, _, _),
         ):
             for communicator in (prishe, ulmia):
                 await communicator.send_json_to(

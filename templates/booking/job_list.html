@@ -82,14 +82,18 @@
           <strong>{% if job.seeker.user.first_name %}{{ job.seeker.user.first_name }} {{ job.seeker.user.last_name|first }}{% if job.seeker.user.last_name %}.{% endif %}{% else %}{{ job.seeker.user.username }}{% endif %}</strong>
           <span>Member since {{ job.seeker.user.date_joined|date:"Y" }}</span>
         </div>
+        <div class="board-message-button">
+        {% if job.status == "accepted" %}
+          <form method="post" action="{% url 'booking:job_chat' job.pk %}">
+            {% csrf_token %}
+            <button type="submit">Message</button>
+          </form>
+        {% endif %}
+        </div>
       </div>
 
       <div class="board-actions">
         {% if job.status == "accepted" %}
-          <form method="post" action="{% url 'booking:job_chat' job.pk %}">
-            {% csrf_token %}
-            <button type="submit">Message seeker</button>
-          </form>
           <span class="board-action-status">You're booked for this job</span>
         {% elif job.status == "open" and job.provider_id %}
           {# Only this provider's direct booking requests reach the board #}
