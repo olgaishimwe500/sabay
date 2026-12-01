@@ -1,10 +1,13 @@
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count, OuterRef, Q, Subquery
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from chat.rooms import get_or_create_room
 from members.models import Seeker
 
 from .forms import JobPostForm
@@ -174,3 +177,23 @@ def my_jobs(request):
             "now": now,
         },
     )
+
+
+@login_required
+@require_POST
+def job_chat(request, pk):
+    job = get_object_or_404(
+        JobPost.objects.select_related("seeker__user", "provider__user"), pk=pk
+    )
+
+    # Only accepted jobs, and only the two people on the job
+    if job.status != "accepted" or job.provider is None:
+        raise Http404
+    seeker_user = job.seeker.user
+    provider_user = job.provider.user
+    if request.user not in (seeker_user, provider_user):
+        raise PermissionDenied
+
+    room = get_or_create_room(seeker_user, provider_user)
+
+    return redirect("chat:conversation", room_id=room.pk)

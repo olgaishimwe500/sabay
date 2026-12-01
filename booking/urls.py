@@ -12,4 +12,5 @@ urlpatterns = [
     path("<int:pk>/edit/", views.edit_job, name="edit_job"),
     path("<int:pk>/cancel/", views.cancel_job, name="cancel_job"),
     path("mine/", views.my_jobs, name="my_jobs"),
+    path("<int:pk>/chat/", views.job_chat, name="job_chat"),
 ]
